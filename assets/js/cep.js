@@ -1,0 +1,54 @@
+// Recuperando o formulário + campo de cep + botão de CEP
+
+ const cepInput = document.querySelector('#cep');
+ const buscarCepBtn = document.querySelector('#buscarCep');
+ const form = document.querySelector('#enderecoForm');
+
+ 
+
+//  Montando a função que chama a API e retorna os dados do CEP
+
+ async function buscarCep(){
+   const cep = cepInput.value.replace(/\D/,getComputedStyle,'')
+
+//    Verificando se o Cep tem 08 digitos
+   if(cep.length === 8){
+    try{
+        const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const data = await res.json();
+        if(!data.erro){
+            document.querySelector('#logradouro').value = data.logradouro;
+            document.querySelector('#bairro').value = data.bairro;
+            document.querySelector('#cidade').value = data.localidade;
+            document.querySelector('#estado').value = data.uf;
+            
+            //  colocando o cursor no campo para digitar o número
+            document.querySelector('#numero').focus();
+        } else{
+            alert('CEP não encontrado!');
+            cepInput.focus();
+        }
+    } catch (error){
+        alert('Erro ao buscar CEP:', error);
+    }
+ } else{
+    alert('Digite um CEP com 08 números!');
+    cepInput.focus();
+ }
+
+}
+
+// chamar a busca do cep quando clicar no botão
+
+buscarCepBtn.addEventListener('click', buscarCep);
+
+// Mascara automatica e permissão  de apenas numeros
+cepInput.addEventListener('input', (e) =>{
+    let valorDigitado = e.target.value.replace(/\D/g, '');
+    if(valorDigitado.length >5){
+        valorDigitado =
+        valorDigitado.slice(0,5) + '-'+ valorDigitado.slice(5,8);
+    }
+    e.target.value = valorDigitado;
+}
+)
